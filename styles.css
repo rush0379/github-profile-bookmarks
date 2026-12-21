@@ -1,0 +1,8 @@
+/* Minimal state classes so JS classList toggling has visible feedback right away */
+.is-hidden {
+  display: none;
+}
+
+.is-error {
+  border: 2px solid crimson;
+}
