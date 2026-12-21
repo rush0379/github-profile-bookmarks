@@ -6,3 +6,9 @@
 .is-error {
   border: 2px solid crimson;
 }
+
+/* Dims the form and prevents double-submits while waiting for GitHub's API */
+.is-loading {
+  opacity: 0.6;
+  pointer-events: none;
+}
