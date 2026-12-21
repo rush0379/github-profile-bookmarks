@@ -3,15 +3,6 @@ const searchForm = document.querySelector("#search-form");
 const usernameInput = document.querySelector("#username-input");
 const statusMessage = document.querySelector("#status-message");
 
-// Clear old error styling as soon as the user clicks or tabs back into the input
-function handleInputFocus() {
-  if (!usernameInput || !statusMessage) return;
-
-  usernameInput.classList.remove("is-error");
-  statusMessage.classList.add("is-hidden");
-  statusMessage.textContent = "";
-}
-
 // Capture and validate the username before we wire up fetch() in Slice 2
 function handleSearchSubmit(event) {
   // Prevent the browser from reloading the page on form submission
@@ -32,6 +23,15 @@ function handleSearchSubmit(event) {
   // Temporary verification output for Slice 1
   statusMessage.textContent = `Ready to fetch profile for "${username}"...`;
   statusMessage.classList.remove("is-hidden");
+}
+
+// Clear old error styling as soon as the user clicks or tabs back into the input
+function handleInputFocus() {
+  if (!usernameInput || !statusMessage) return;
+
+  usernameInput.classList.remove("is-error");
+  statusMessage.classList.add("is-hidden");
+  statusMessage.textContent = "";
 }
 
 // Attach listeners only if the elements exist in the DOM
