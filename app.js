@@ -68,7 +68,6 @@ async function handleSearchSubmit(event) {
     return;
   }
 
-  // Temporary verification output for Slice 1
   searchForm.classList.add("is-loading");
   showStatus(`Searching for "${username}"...`);
 
