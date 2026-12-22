@@ -43,7 +43,9 @@ function renderProfileCard(user) {
   const profileLink = document.createElement("a");
   profileLink.href = user.html_url;
   profileLink.textContent = "View on GitHub";
+  // Tells the browser to open the link in a new tab
   profileLink.target = "_blank";
+  // Prevent tab-nabbing (noopener) and hide referrer URL (noreferrer) on external new-tab links
   profileLink.rel = "noopener noreferrer";
 
   card.append(avatar, name, bio, stats, profileLink);
