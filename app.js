@@ -79,6 +79,7 @@ async function handleSearchSubmit(event) {
 
     // fetch() does not reject on HTTP 404/500 errors, so check response.ok manually
     if (!response.ok) {
+      // Exit try block immediately on 404/API failure and jump to catch() so response.json() isn't called on bad data
       throw new Error(
         response.status === 404
           ? `User "${username}" not found.`
