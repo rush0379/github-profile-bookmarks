@@ -3,6 +3,10 @@ const searchForm = document.querySelector("#search-form");
 const usernameInput = document.querySelector("#username-input");
 const statusMessage = document.querySelector("#status-message");
 const profileResult = document.querySelector("#profile-result");
+const savedList = document.querySelector("#saved-list");
+
+// App state: holds lightweight objects for bookmarked developers
+let savedProfiles = [];
 
 // Helper to display status or error feedback cleanly
 function showStatus(message, isError = false) {
@@ -48,9 +52,65 @@ function renderProfileCard(user) {
   // Prevent tab-nabbing (noopener) and hide referrer URL (noreferrer) on external new-tab links
   profileLink.rel = "noopener noreferrer";
 
-  card.append(avatar, name, bio, stats, profileLink);
+  const saveBtn = document.createElement("button");
+  saveBtn.type = "button";
+  saveBtn.textContent = "Save Profile";
+  saveBtn.addEventListener("click", () => saveProfile(user));
+
+  card.append(avatar, name, bio, stats, profileLink, " ", saveBtn);
   // Clears any previous search result and inserts the new card in one step
   profileResult.replaceChildren(card);
+}
+
+// Render all bookmarked developers inside #saved-list using a loop
+function renderSavedList() {
+  if (!savedList) return;
+
+  const items = [];
+
+  for (const profile of savedProfiles) {
+    const li = document.createElement("li");
+
+    const link = document.createElement("a");
+    link.href = profile.html_url;
+    link.textContent = `${profile.name} (@${profile.login})`;
+    link.target = "_blank";
+    // Prevent tab-nabbing (noopener) and hide referrer URL (noreferrer)
+    link.rel = "noopener noreferrer";
+
+    const removeBtn = document.createElement("button");
+    removeBtn.type = "button";
+    removeBtn.textContent = "Remove";
+    // Store the unique GitHub login on data-login so our click handler knows who to delete
+    removeBtn.dataset.login = profile.login;
+
+    li.append(link, " ", removeBtn);
+    items.push(li);
+  }
+
+  savedList.replaceChildren(...items);
+}
+
+// Add a profile to savedProfiles (preventing duplicates)
+function saveProfile(user) {
+  const alreadySaved = savedProfiles.some((item) => item.login === user.login);
+
+  if (alreadySaved) {
+    showStatus(`"${user.login}" is already in your saved list.`, true);
+    return;
+  }
+
+  // Pick only the properties we need instead of saving all 30+ GitHub API fields
+  const lightweightProfile = {
+    login: user.login,
+    name: user.name ?? user.login,
+    html_url: user.html_url,
+  };
+
+  // Non-mutating update: creates a new array with the new profile added
+  savedProfiles = [...savedProfiles, lightweightProfile];
+  renderSavedList();
+  showStatus(`Saved "${user.login}" to bookmarks.`);
 }
 
 // Fetch live profile data from GitHub when the form is submitted
@@ -108,6 +168,22 @@ function handleInputFocus() {
   statusMessage.textContent = "";
 }
 
+// Remove a profile when its "Remove" button is clicked (Event Delegation)
+function handleSavedListClick(event) {
+  // Check if the clicked element is a <button> with a data-login attribute
+  if (!(event.target instanceof HTMLButtonElement)) return;
+
+  const loginToRemove = event.target.dataset.login;
+  if (!loginToRemove) return;
+
+  // Non-mutating removal: keeps every profile except the matching login
+  savedProfiles = savedProfiles.filter(
+    (profile) => profile.login !== loginToRemove,
+  );
+  renderSavedList();
+}
+
 // Attach listeners only if the elements exist in the DOM
 searchForm?.addEventListener("submit", handleSearchSubmit);
 usernameInput?.addEventListener("focus", handleInputFocus);
+savedList?.addEventListener("click", handleSavedListClick);
