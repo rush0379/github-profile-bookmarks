@@ -195,7 +195,7 @@ function handleInputFocus() {
 }
 
 // Remove a profile when its "Remove" button is clicked (Event Delegation)
-function handleSavedListClick(event) {
+function handleRemoveClick(event) {
   // Check if the clicked element is a <button> with a data-login attribute
   if (!(event.target instanceof HTMLButtonElement)) return;
 
@@ -213,7 +213,7 @@ function handleSavedListClick(event) {
 // Attach listeners only if the elements exist in the DOM
 searchForm?.addEventListener("submit", handleSearchSubmit);
 usernameInput?.addEventListener("focus", handleInputFocus);
-savedList?.addEventListener("click", handleSavedListClick);
+savedList?.addEventListener("click", handleRemoveClick);
 
 // Render existing bookmarks from localStorage on initial page load
 renderSavedList();
