@@ -5,8 +5,33 @@ const statusMessage = document.querySelector("#status-message");
 const profileResult = document.querySelector("#profile-result");
 const savedList = document.querySelector("#saved-list");
 
-// App state: holds lightweight objects for bookmarked developers
-let savedProfiles = [];
+// Storage key constant so we never typo it between save and load
+const STORAGE_KEY = "github-profile-bookmarks:saved";
+
+// Read saved profiles safely from localStorage on page load
+function loadSavedProfiles() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    // Fallback 1: Brand-new visitor who has never saved anything yet (raw is null)
+    if (!raw) return [];
+
+    const parsed = JSON.parse(raw);
+    // Guard against corrupted storage data that isn't an array
+    // Fallback 2: Someone manually edited storage to a number or object like "123" or "{}" instead of an array
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    // Fallback 3: Corrupted JSON text (e.g., "{bad json") that makes JSON.parse() throw a SyntaxError
+    return [];
+  }
+}
+
+// Write the current savedProfiles array to localStorage as a JSON string
+function persistSavedProfiles() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(savedProfiles));
+}
+
+// Initialize app state from localStorage instead of an empty array
+let savedProfiles = loadSavedProfiles();
 
 // Helper to display status or error feedback cleanly
 function showStatus(message, isError = false) {
@@ -109,6 +134,7 @@ function saveProfile(user) {
 
   // Non-mutating update: creates a new array with the new profile added
   savedProfiles = [...savedProfiles, lightweightProfile];
+  persistSavedProfiles(); // Save updated list to browser storage
   renderSavedList();
   showStatus(`Saved "${user.login}" to bookmarks.`);
 }
@@ -180,6 +206,7 @@ function handleSavedListClick(event) {
   savedProfiles = savedProfiles.filter(
     (profile) => profile.login !== loginToRemove,
   );
+  persistSavedProfiles(); // Update browser storage after removal
   renderSavedList();
 }
 
@@ -187,3 +214,6 @@ function handleSavedListClick(event) {
 searchForm?.addEventListener("submit", handleSearchSubmit);
 usernameInput?.addEventListener("focus", handleInputFocus);
 savedList?.addEventListener("click", handleSavedListClick);
+
+// Render existing bookmarks from localStorage on initial page load
+renderSavedList();
